@@ -16,10 +16,6 @@ pub mod Microsoft {
                                 target_env = "msvc",
                                 link(name = "WebView2LoaderStatic", kind = "static")
                             )]
-                            #[cfg_attr(
-                                not(target_env = "msvc"),
-                                link(name = "WebView2Loader.dll")
-                            )]
                             extern $abi {
                                 pub fn $($function)*;
                             }

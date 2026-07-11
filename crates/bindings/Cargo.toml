@@ -22,6 +22,3 @@ targets = [
 [dependencies]
 windows-core.workspace = true
 windows.workspace = true
-
-[build-dependencies]
-thiserror.workspace = true
