@@ -12,14 +12,7 @@ pub mod Microsoft {
                 mod windows_link {
                     macro_rules! link_webview2 {
                         ($library:literal $abi:literal fn $($function:tt)*) => (
-                            #[cfg_attr(
-                                target_env = "msvc",
-                                link(name = "WebView2LoaderStatic", kind = "static")
-                            )]
-                            #[cfg_attr(
-                                not(target_env = "msvc"),
-                                link(name = "WebView2Loader.dll")
-                            )]
+                            #[link(name = "WebView2LoaderStatic", kind = "static")]
                             extern $abi {
                                 pub fn $($function)*;
                             }
