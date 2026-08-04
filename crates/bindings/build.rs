@@ -37,11 +37,7 @@ mod webview2_link {
     use std::{env, path::PathBuf};
 
     pub fn output_libs(manifest_dir: PathBuf, out_dir: PathBuf) -> super::Result<PathBuf> {
-        const WEBVIEW2_LIBS: &[&str] = &[
-            "WebView2Loader.dll",
-            "WebView2Loader.dll.lib",
-            "WebView2LoaderStatic.lib",
-        ];
+        const WEBVIEW2_LIBS: &[&str] = &["WebView2LoaderStatic.lib"];
         const WEBVIEW2_TARGETS: &[&str] = &["arm64", "x64", "x86"];
 
         for target in WEBVIEW2_TARGETS {
@@ -60,7 +56,23 @@ mod webview2_link {
 
                 lib_dest.push(lib);
                 eprintln!("Copy from {:?} -> {:?}", lib_src, lib_dest);
-                fs::copy(lib_src.as_path(), lib_dest.as_path())?;
+                if std::env::var("TARGET")
+                    .expect("TARGET is defined by Cargo")
+                    .contains("gnu")
+                {
+                    // Must be appended with lib and the file extension must change to .a
+                    let filename = format!(
+                        "lib{}.a",
+                        lib_dest
+                            .file_stem()
+                            .expect("The library has a file name")
+                            .display()
+                    );
+                    fs::copy(lib_src.as_path(), lib_dest.with_file_name(filename))?;
+                } else {
+                    // MSVC stays the same name
+                    fs::copy(lib_src.as_path(), lib_dest.as_path())?;
+                }
             }
         }
 

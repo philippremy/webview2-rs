@@ -20,6 +20,7 @@ targets = [
 ]
 
 [dependencies]
+ctor.workspace = true
 windows-core.workspace = true
 windows.workspace = true
 

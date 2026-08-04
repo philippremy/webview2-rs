@@ -12,7 +12,10 @@ use std::{fmt, sync::mpsc};
 
 use windows::{
     core::HRESULT,
-    Win32::UI::WindowsAndMessaging::{self, MSG},
+    Win32::{
+        Foundation::GetLastError,
+        UI::WindowsAndMessaging::{self, MSG},
+    },
 };
 
 pub use callback::*;
@@ -68,7 +71,9 @@ pub fn wait_with_pump<T>(rx: mpsc::Receiver<T>) -> Result<T> {
         unsafe {
             match WindowsAndMessaging::GetMessageA(&mut msg, None, 0, 0).0 {
                 -1 => {
-                    return Err(windows::core::Error::from_thread().into());
+                    return Err(Error::WindowsError(windows::core::Error::from_hresult(
+                        GetLastError().to_hresult(),
+                    )));
                 }
                 0 => return Err(Error::TaskCanceled),
                 _ => {
